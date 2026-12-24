@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "pl.dotacjoner/poland-grants",
+  "title": "Dotacjoner: grants in Poland",
+  "description": "Search 800+ grant calls open to applicants in Poland: deadline, amount, source. Free to try.",
+  "version": "1.0.0",
+  "websiteUrl": "https://dotacjoner.pl/integracje?utm_source=mcp-registry&utm_medium=listing&utm_campaign=holiday-mcp",
+  "icons": [{ "src": "https://dotacjoner.pl/favicon.png", "mimeType": "image/png", "sizes": ["64x64"] }],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://dotacjoner.pl/api/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer <key>. Leave it out to use the demo key: up to five calls per answer.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

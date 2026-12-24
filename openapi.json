@@ -1,0 +1,1037 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "API naborów Dotacjonera",
+    "version": "1.2.0",
+    "description": "Nabory dotacji i pożyczek w JSON. Klucz demo: dk_demo."
+  },
+  "servers": [
+    {
+      "url": "https://dotacjoner.pl/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "key": []
+    }
+  ],
+  "paths": {
+    "/nabory": {
+      "get": {
+        "operationId": "listNabory",
+        "summary": "Lista naborów",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Status naboru: otwarty, zapowiedziany, lokalny, zamknięty, do sprawdzenia. Zamknięty nabór zostaje w API przez 90 dni po terminie.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "announced",
+                "local",
+                "closed",
+                "unknown"
+              ]
+            }
+          },
+          {
+            "name": "wojewodztwo",
+            "in": "query",
+            "required": false,
+            "description": "Nabory dla województwa i nabory ogólnopolskie. Dozwolone wartości: dolnośląskie, kujawsko-pomorskie, lubelskie, lubuskie, łódzkie, małopolskie, mazowieckie, opolskie, podkarpackie, podlaskie, pomorskie, śląskie, świętokrzyskie, warmińsko-mazurskie, wielkopolskie, zachodniopomorskie.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "dolnośląskie",
+                "kujawsko-pomorskie",
+                "lubelskie",
+                "lubuskie",
+                "łódzkie",
+                "małopolskie",
+                "mazowieckie",
+                "opolskie",
+                "podkarpackie",
+                "podlaskie",
+                "pomorskie",
+                "śląskie",
+                "świętokrzyskie",
+                "warmińsko-mazurskie",
+                "wielkopolskie",
+                "zachodniopomorskie"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Wyszukiwarka zna odmianę słów i słowa potoczne: „maszyny” znajduje „park maszynowy”, a „piec” znajduje „źródło ciepła”. Polskie znaki są opcjonalne. Wynik ma kolejność według trafności.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "kategoria",
+            "in": "query",
+            "required": false,
+            "description": "Na co są pieniądze.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "badania",
+                "cyfryzacja",
+                "energia",
+                "srodowisko",
+                "inwestycje",
+                "start",
+                "eksport",
+                "praca",
+                "obronnosc",
+                "transport",
+                "rolnictwo",
+                "zdrowie",
+                "turystyka",
+                "spoleczenstwo",
+                "pozostale"
+              ]
+            }
+          },
+          {
+            "name": "kto",
+            "in": "query",
+            "required": false,
+            "description": "Kto może złożyć wniosek.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "firmy",
+                "zakladajacy-firme",
+                "rolnicy",
+                "organizacje-spoleczne",
+                "gminy-i-powiaty",
+                "osoby-prywatne",
+                "pracodawcy",
+                "konsorcjum",
+                "wspolnoty-mieszkaniowe",
+                "zdrowie",
+                "uczelnie-i-szkoly",
+                "instytucje-kultury",
+                "koscioly",
+                "sluzby-ratownicze",
+                "uslugi-publiczne",
+                "otoczenie-biznesu",
+                "administracja"
+              ]
+            }
+          },
+          {
+            "name": "branza",
+            "in": "query",
+            "required": false,
+            "description": "Rodzaj działalności, który nabór wymienia.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rolnictwo",
+                "produkcja",
+                "energetyka",
+                "woda-odpady",
+                "budownictwo",
+                "handel",
+                "transport",
+                "turystyka",
+                "informatyka",
+                "nauka",
+                "edukacja",
+                "zdrowie",
+                "pomoc-spoleczna",
+                "kultura",
+                "obronnosc",
+                "uslugi"
+              ]
+            }
+          },
+          {
+            "name": "wielkosc",
+            "in": "query",
+            "required": false,
+            "description": "Wielkość firmy, którą nabór wymienia.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "micro",
+                "small",
+                "medium",
+                "large"
+              ]
+            }
+          },
+          {
+            "name": "wsparcie",
+            "in": "query",
+            "required": false,
+            "description": "Forma pieniędzy.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "dotacja",
+                "pozyczka",
+                "gwarancja",
+                "refundacja",
+                "kapital"
+              ]
+            }
+          },
+          {
+            "name": "mozliwe",
+            "in": "query",
+            "required": false,
+            "description": "Dodaje nabory, w których źródło nie podaje wybranego warunku. Bez tego parametru API zwraca tylko nabory, które potwierdzają każdy warunek.",
+            "schema": {
+              "type": "string",
+              "const": "1"
+            }
+          },
+          {
+            "name": "updated_since",
+            "in": "query",
+            "required": false,
+            "description": "Tylko nabory nowe albo zmienione od podanego dnia (pole changed_at). Służy do codziennej synchronizacji.",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Liczba rekordów w odpowiedzi. Klucz demo: co najwyżej 5.",
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "Liczba pominiętych rekordów. Klucz demo: parametr nie działa.",
+            "schema": {
+              "default": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista naborów",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Skrót danych do nagłówka If-None-Match."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "total",
+                    "limit",
+                    "offset",
+                    "fetched_at"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Nabor"
+                      }
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "offset": {
+                      "type": "integer"
+                    },
+                    "fetched_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Dane bez zmian od odpowiedzi z podanym ETag."
+          },
+          "400": {
+            "description": "invalid_parameter: Nieznany parametr albo zła wartość; pole parameter podaje nazwę parametru.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "missing_key: Brak nagłówka Authorization: Bearer <klucz>. invalid_key: Klucz ma zły format albo zły podpis. key_expired: Klucz stracił ważność razem z planem. Odnów plan i wygeneruj nowy klucz.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Brak naboru o podanym id albo slug. company_not_found: Rejestr nie ma firmy o podanym numerze NIP albo KRS.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Przekroczony limit zapytań; nagłówek Retry-After podaje liczbę sekund do odblokowania.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "server_error: Błąd serwera.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "registry_unavailable: Rejestr firm nie odpowiada. Wyślij zapytanie ponownie za chwilę.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "not_configured: Serwer nie ma połączenia z bazą naborów.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dopasowanie": {
+      "post": {
+        "operationId": "matchNabory",
+        "summary": "Nabory dla 1 klienta, po numerze NIP albo KRS",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "anyOf": [
+                  {
+                    "required": [
+                      "firma"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "kto"
+                    ]
+                  }
+                ],
+                "properties": {
+                  "firma": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "description": "API czyta publiczny rejestr i uzupełnia formę prawną, województwo i kody PKD firmy z KRS. Dla jednoosobowej działalności rejestr podaje tylko nazwę, więc dodaj pozostałe pola."
+                  },
+                  "kto": {
+                    "type": "string",
+                    "enum": [
+                      "firmy",
+                      "zakladajacy-firme",
+                      "rolnicy",
+                      "organizacje-spoleczne",
+                      "gminy-i-powiaty",
+                      "osoby-prywatne",
+                      "pracodawcy",
+                      "konsorcjum",
+                      "wspolnoty-mieszkaniowe",
+                      "zdrowie",
+                      "uczelnie-i-szkoly",
+                      "instytucje-kultury",
+                      "koscioly",
+                      "sluzby-ratownicze",
+                      "uslugi-publiczne",
+                      "otoczenie-biznesu",
+                      "administracja"
+                    ],
+                    "description": "Kim jest klient. Podaj to pole, gdy nie podajesz numeru firmy."
+                  },
+                  "wojewodztwo": {
+                    "type": "string",
+                    "enum": [
+                      "dolnośląskie",
+                      "kujawsko-pomorskie",
+                      "lubelskie",
+                      "lubuskie",
+                      "łódzkie",
+                      "małopolskie",
+                      "mazowieckie",
+                      "opolskie",
+                      "podkarpackie",
+                      "podlaskie",
+                      "pomorskie",
+                      "śląskie",
+                      "świętokrzyskie",
+                      "warmińsko-mazurskie",
+                      "wielkopolskie",
+                      "zachodniopomorskie"
+                    ],
+                    "description": "Miejsce projektu. Ma pierwszeństwo przed rejestrem."
+                  },
+                  "pkd": {
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^\\d{2}(?:\\.?\\d{1,2})?(?:\\.?[A-Z])?$"
+                    },
+                    "description": "Rodzaj działalności. Ma pierwszeństwo przed rejestrem."
+                  },
+                  "wielkosc": {
+                    "type": "string",
+                    "enum": [
+                      "micro",
+                      "small",
+                      "medium",
+                      "large"
+                    ],
+                    "description": "Wielkość firmy. Rejestr jej nie podaje."
+                  },
+                  "cele": {
+                    "maxItems": 9,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "inwestycja",
+                        "innowacje",
+                        "cyfryzacja",
+                        "eksport",
+                        "zatrudnienie",
+                        "szkolenia",
+                        "oze_efektywnosc",
+                        "kapital_obrotowy",
+                        "start_dzialalnosci"
+                      ]
+                    },
+                    "description": "Na co klient chce pieniędzy. Lista."
+                  },
+                  "koszt": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100000000000,
+                    "description": "Koszt całego projektu."
+                  },
+                  "pomoc_de_minimis_eur": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10000000,
+                    "description": "Pomoc de minimis, którą klient dostał w ostatnich 3 latach. Nabór ponad limit odpada."
+                  },
+                  "opis": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "description": "Projekt własnymi słowami, np. „podnośnik do warsztatu”."
+                  },
+                  "limit": {
+                    "default": 20,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "description": "Liczba naborów w odpowiedzi. Klucz demo: 5."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dane firmy, liczby i nabory z oceną od 0 do 100, powodami, listą rzeczy do sprawdzenia, liczbą pytań wniosku i kontaktem. Ocena mówi o dopasowaniu do warunków, nie o szansie na pieniądze.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "fetched_at"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object"
+                    },
+                    "fetched_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_parameter: Nieznany parametr albo zła wartość; pole parameter podaje nazwę parametru.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "missing_key: Brak nagłówka Authorization: Bearer <klucz>. invalid_key: Klucz ma zły format albo zły podpis. key_expired: Klucz stracił ważność razem z planem. Odnów plan i wygeneruj nowy klucz.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Brak naboru o podanym id albo slug. company_not_found: Rejestr nie ma firmy o podanym numerze NIP albo KRS.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Przekroczony limit zapytań; nagłówek Retry-After podaje liczbę sekund do odblokowania.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "server_error: Błąd serwera.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "registry_unavailable: Rejestr firm nie odpowiada. Wyślij zapytanie ponownie za chwilę.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "not_configured: Serwer nie ma połączenia z bazą naborów.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/nabory/{id}": {
+      "get": {
+        "operationId": "getNabor",
+        "summary": "1 nabór",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Pole id albo slug.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "1 nabór",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Skrót danych do nagłówka If-None-Match."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "fetched_at"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Nabor"
+                    },
+                    "fetched_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Dane bez zmian od odpowiedzi z podanym ETag."
+          },
+          "400": {
+            "description": "invalid_parameter: Nieznany parametr albo zła wartość; pole parameter podaje nazwę parametru.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "missing_key: Brak nagłówka Authorization: Bearer <klucz>. invalid_key: Klucz ma zły format albo zły podpis. key_expired: Klucz stracił ważność razem z planem. Odnów plan i wygeneruj nowy klucz.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not_found: Brak naboru o podanym id albo slug. company_not_found: Rejestr nie ma firmy o podanym numerze NIP albo KRS.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited: Przekroczony limit zapytań; nagłówek Retry-After podaje liczbę sekund do odblokowania.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "server_error: Błąd serwera.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "registry_unavailable: Rejestr firm nie odpowiada. Wyślij zapytanie ponownie za chwilę.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "not_configured: Serwer nie ma połączenia z bazą naborów.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "key": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Nabor": {
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "funder",
+          "beneficiary",
+          "amount",
+          "budget",
+          "summary",
+          "starts_at",
+          "deadline",
+          "days_left",
+          "number",
+          "closes_at",
+          "period",
+          "end_period",
+          "deadline_basis",
+          "status",
+          "status_label",
+          "scope",
+          "voivodeships",
+          "categories",
+          "applicants",
+          "activities",
+          "sizes",
+          "support",
+          "cofinancing_pct",
+          "conditions",
+          "source",
+          "read_at",
+          "verified_date",
+          "changed_at",
+          "page_url"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stały identyfikator naboru. Nie zmienia się, gdy zmienia się tytuł, termin albo adres strony."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Końcówka adresu strony naboru. Może się zmienić; do synchronizacji używaj pola id."
+          },
+          "title": {
+            "type": "string",
+            "description": "Nazwa naboru."
+          },
+          "funder": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Instytucja, która ogłasza nabór."
+          },
+          "beneficiary": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kto może złożyć wniosek, słowami źródła."
+          },
+          "amount": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Kwota słowami źródła."
+          },
+          "budget": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "currency": {
+                "enum": [
+                  "PLN",
+                  "EUR"
+                ]
+              }
+            },
+            "description": "Pula naboru jako liczba z walutą (value, currency). Wartość null oznacza, że źródło nie podaje jednej kwoty."
+          },
+          "summary": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Opis naboru."
+          },
+          "starts_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Pierwszy dzień składania wniosków."
+          },
+          "deadline": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Końcowy dzień składania wniosków; null, gdy źródło nie podaje dnia."
+          },
+          "days_left": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Liczba dni do terminu."
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Oficjalny numer naboru, np. FEDS.14.01-IP.01-546/26."
+          },
+          "closes_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Godzina zamknięcia naboru w końcowym dniu, czas polski; 24:00 oznacza cały dzień."
+          },
+          "period": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Planowany miesiąc albo kwartał początku naboru, gdy źródło nie podaje dnia, np. 2027-Q2."
+          },
+          "end_period": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Miesiąc albo kwartał końca naboru, gdy źródło nie podaje dnia, np. 2027-08."
+          },
+          "deadline_basis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Podstawa terminu: cytat ze źródła albo komórka harmonogramu."
+          },
+          "status": {
+            "enum": [
+              "open",
+              "announced",
+              "local",
+              "closed",
+              "unknown"
+            ],
+            "description": "Status naboru."
+          },
+          "status_label": {
+            "type": "string",
+            "description": "Status naboru po polsku."
+          },
+          "scope": {
+            "enum": [
+              "polska",
+              "wojewodztwa",
+              "ue",
+              "pogranicze"
+            ],
+            "description": "Zasięg naboru: polska, wojewodztwa (lista w polu voivodeships), ue albo pogranicze (program przygraniczny)."
+          },
+          "voivodeships": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Województwa, do których nabór jest ograniczony."
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Na co są pieniądze."
+          },
+          "applicants": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Kto może złożyć wniosek, w grupach Dotacjonera. Pusta lista: źródło nie podaje odbiorcy."
+          },
+          "activities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Rodzaje działalności, które nabór wymienia."
+          },
+          "sizes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Wielkości firm, które nabór wymienia: micro, small, medium, large."
+          },
+          "support": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Forma pieniędzy."
+          },
+          "cofinancing_pct": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Najwyższa część kosztów, którą pokrywa nabór, w procentach."
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "Warunki do potwierdzenia w regulaminie: text oraz opcjonalny zakres types, sizes, voivodeships."
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Nazwa źródła."
+          },
+          "read_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Czas odczytu źródła."
+          },
+          "verified_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Dzień sprawdzenia naboru u źródła."
+          },
+          "changed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Dzień, w którym Dotacjoner zauważył nowy nabór albo zmianę terminu, startu, kwoty lub statusu. Gdy zmiany nie było: dzień odczytu."
+          },
+          "page_url": {
+            "type": "string",
+            "description": "Strona naboru w Dotacjonerze."
+          },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Adres źródła naboru. Tylko klucz płatny."
+          },
+          "application_form": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Pytania i załączniki wniosku. Tylko w GET /nabory/{slug}. Klucz demo dostaje pięć pierwszych pytań i liczbę wszystkich."
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "enum": [
+              "invalid_parameter",
+              "missing_key",
+              "invalid_key",
+              "key_expired",
+              "not_found",
+              "company_not_found",
+              "registry_unavailable",
+              "rate_limited",
+              "not_configured",
+              "server_error"
+            ]
+          },
+          "parameter": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

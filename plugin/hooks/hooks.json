@@ -1,0 +1,17 @@
+{
+  "description": "Na początku sesji przypomina o terminach naborów z pliku .dotacjoner/obserwowane.txt",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/deadlines.sh\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

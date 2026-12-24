@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dotacjoner-api"
+version = "1.0.0"
+description = "Client and command line for the Dotacjoner API: open grant calls in Poland"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Maciej Szulia" }]
+dependencies = []
+
+[project.urls]
+Homepage = "https://dotacjoner.pl/klucze-api"
+
+[project.scripts]
+dotacjoner = "dotacjoner:main"
+
+[tool.setuptools]
+py-modules = ["dotacjoner"]

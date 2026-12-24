@@ -1,0 +1,12 @@
+{
+  "name": "dotacjoner-api",
+  "owner": { "name": "Dotacjoner", "url": "https://dotacjoner.pl" },
+  "metadata": { "description": "Dotacje, pożyczki i ulgi w Polsce dla Claude Code." },
+  "plugins": [
+    {
+      "name": "dotacjoner",
+      "description": "Dopasowanie po NIP albo KRS, pytania wniosku i pilnowanie terminów.",
+      "source": "./plugin"
+    }
+  ]
+}

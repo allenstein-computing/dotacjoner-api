@@ -1,0 +1,21 @@
+{
+  "name": "dotacjoner",
+  "version": "1.0.0",
+  "description": "Dotacje dla firm, osób, rolników i organizacji: dopasowanie po NIP albo KRS, pytania wniosku i pilnowanie terminów.",
+  "author": {
+    "name": "Dotacjoner",
+    "url": "https://dotacjoner.pl"
+  },
+  "homepage": "https://dotacjoner.pl/integracje",
+  "keywords": ["dotacje", "granty", "fundusze europejskie", "wniosek"],
+  "userConfig": {
+    "api_key": {
+      "type": "string",
+      "title": "Klucz API Dotacjonera",
+      "description": "Klucz z https://dotacjoner.pl/klucze-api. Klucz demo dk_demo działa bez konta i zwraca do 5 naborów.",
+      "default": "dk_demo",
+      "sensitive": true
+    }
+  },
+  "privacyPolicyUrl": "https://dotacjoner.pl/polityka-prywatnosci"
+}
